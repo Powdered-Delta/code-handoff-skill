@@ -1,0 +1,7 @@
+interface:
+  display_name: "Code Handoff"
+  short_description: "Structured code project handoff and intake."
+  default_prompt: "Use $code-handoff to prepare or take over a structured engineering handoff for this repository."
+
+policy:
+  allow_implicit_invocation: true

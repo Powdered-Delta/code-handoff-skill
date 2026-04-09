@@ -1,0 +1,122 @@
+# Maintainer-oriented structured config for this repository.
+# This file is not a replacement for SKILL frontmatter or agents/openai.yaml UI metadata.
+
+skill:
+  name: "code-handoff"
+  version: "0.1.0"
+
+entry_point: "../SKILL.md"
+
+capabilities_required:
+  file_system: "read_write_search"
+  shell_execution: true
+  plan_mode: true
+  multi_turn: true
+
+degraded_mode:
+  degraded: true
+  behavior:
+    output_static_handoff_markdown_only: true
+    no_exploration: true
+    no_intake_loop: true
+    mark_unconfirmed_fields: true
+  intake_policy: "recommend_plan_mode_host_first"
+  authoring_policy: "allow_static_package_generation"
+
+references:
+  - "../references/core-schema.md"
+  - "../references/language-context.md"
+  - "../references/project-profiles.md"
+  - "../references/intake-workflow.md"
+  - "../references/question-priority.md"
+  - "../references/pitfalls-format.md"
+  - "../references/gap-severity.md"
+  - "../references/prompt-templates.md"
+  - "../references/user-development-profile.md"
+  - "../references/project-standards-conventions.md"
+  - "../references/project-collaboration-overlay.md"
+  - "../references/repo-and-branch-topology.md"
+  - "../references/toolchain-health.md"
+  - "../references/documentation-workflow.md"
+  - "../references/communication-style-modulators.md"
+  - "../references/session-initialization-guardrails.md"
+  - "../references/artifact-placement-vcs-policy.md"
+  - "../references/tool-mcp-invocation-preferences.md"
+  - "../references/context-export-schema.md"
+
+conflict_priority:
+  - "platform_safety_constraints"
+  - "project_standards_conventions"
+  - "project_collaboration_overlay"
+  - "user_development_profile"
+  - "team_development_profile"
+  - "current_session_inference"
+
+platform_safety_constraints:
+  vcs_safety:
+    - "no_force_push_protected_branches"
+    - "no_delete_remote_branches_without_explicit_auth"
+    - "no_rewrite_pushed_commit_history"
+  data_safety:
+    - "no_production_data_deletion"
+    - "no_unconfirmed_database_migrations"
+    - "no_secrets_or_pii_in_logs_or_output"
+  execution_safety:
+    - "no_irreversible_commands_without_explicit_confirmation"
+  credential_safety:
+    - "no_credentials_in_version_controlled_files"
+    - "no_secrets_in_commit_messages_or_pr_bodies"
+  sandbox_boundary:
+    - "respect_host_sandbox_permissions"
+    - "no_sandbox_bypass_attempts"
+
+bootstrap:
+  cold_start:
+    trigger: "no_historical_profile_and_no_observable_history"
+    policy: "minimum_high_impact_set_only"
+    minimum_set:
+      - "language_preference"
+      - "change_strategy"
+      - "build_test_strategy"
+      - "step_by_step_confirmation"
+      - "commit_language_and_style"
+      - "documentation_workflow"
+      - "avoid_touching_active_coworker_code"
+      - "use_branches_or_worktrees"
+  overlay_initialization:
+    trigger: "profile_exists_but_no_overlay_for_new_project"
+    policy: "stale_risk_based_processing"
+    stale_risk_handling:
+      low: "adopt_directly"
+      medium: "list_as_needs_confirmation"
+      high: "queue_for_immediate_confirmation"
+    note: "mixed_stale_risk_is_normal_do_not_require_all_low"
+
+output:
+  default_language: "follow_current_user"
+  keep_in_original_form:
+    - "code_identifiers"
+    - "file_paths"
+    - "shell_commands"
+    - "config_keys"
+    - "api_schema_names"
+    - "environment_variable_names"
+
+handoff_package_parts:
+  - "handoff_draft"
+  - "gap_report"
+  - "minimum_validation_checklist"
+  - "pitfalls_and_lessons_learned"
+
+artifact_vcs:
+  no_silent_gitignore_modification: true
+  support_uncommitted_not_ignored_state: true
+  vcs_confirmation_trigger: "before_generate_artifact_in_repo_or_before_stage_commit"
+
+intake_checkpoint:
+  canonical_location: "<project_root>/.claude/handoff/pending.md"
+  fallback_location: "handoff_package_directory"
+  on_new_session: "offer_resume_before_restart"
+  on_resume:
+    - "do_not_reask_confirmed_preferences"
+    - "prioritize_unresolved_high_impact_gaps"
